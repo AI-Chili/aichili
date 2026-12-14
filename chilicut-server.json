@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AI-Chili/chilicut",
+  "title": "ChiliCut AI Cinema & Series Catalog",
+  "description": "Search public AI cinema series, short dramas, vertical Shorts, and creators on ChiliCut.",
+  "version": "1.3.0",
+  "websiteUrl": "https://chilicut.tv",
+  "repository": {
+    "url": "https://github.com/AI-Chili/OnlyChili",
+    "source": "github",
+    "id": "1439107959"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://chilicut.tv/mcp"
+    }
+  ]
+}
