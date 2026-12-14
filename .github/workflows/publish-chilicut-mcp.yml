@@ -1,0 +1,37 @@
+name: Publish ChiliCut TV to Official MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-chilicut-mcp:
+    name: Publish chilicut-server.json via GitHub OIDC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download & verify pinned mcp-publisher v1.8.16 CLI
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mcp-publisher
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz" \
+            -o /tmp/mcp-publisher/mcp-publisher.tar.gz
+          echo "6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  /tmp/mcp-publisher/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/mcp-publisher/mcp-publisher.tar.gz -C /tmp/mcp-publisher
+          chmod +x /tmp/mcp-publisher/mcp-publisher
+
+      - name: Fetch live chilicut.tv server.json and verify parity
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://chilicut.tv/.well-known/mcp/server.json" -o /tmp/live-chilicut-server.json
+          /tmp/mcp-publisher/mcp-publisher validate /tmp/live-chilicut-server.json
+
+      - name: Authenticate via GitHub OIDC & publish io.github.AI-Chili/chilicut
+        run: |
+          /tmp/mcp-publisher/mcp-publisher login github-oidc
+          /tmp/mcp-publisher/mcp-publisher publish /tmp/live-chilicut-server.json
